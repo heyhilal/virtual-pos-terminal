@@ -14,3 +14,10 @@ dist/
 .DS_Store
 
 CorePay.API/logs/
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Application logs
+logs/
