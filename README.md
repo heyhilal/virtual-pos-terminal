@@ -1,6 +1,10 @@
 # 💳 Virtual POS Terminal
 
-A Virtual POS application built with **.NET 8 Web API** and **Angular**, developed during my internship. The project follows **Clean Architecture** principles and includes secure payment processing, idempotent requests, transaction management, and modern backend practices.
+A full-stack Virtual POS application built with **.NET 8 Web API** and **Angular**, focusing on secure payment processing and reliable transaction management.
+
+The project follows **Clean Architecture** principles and implements modern backend development practices, including **CQRS, MediatR, Redis-based idempotency, and resilient HTTP communication with Polly**.
+
+It provides a simulated payment environment with transaction tracking, payment cancellation, validation, and a responsive payment interface.
 
 ---
 
