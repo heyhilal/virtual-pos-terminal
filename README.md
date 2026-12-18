@@ -1,118 +1,181 @@
 # 💳 Virtual POS Terminal
 
-A full-stack Virtual POS application built with **.NET 8 Web API** and **Angular**, focusing on secure payment processing and reliable transaction management.
+A full-stack Virtual POS application built with **.NET 8 Web API** and **Angular**, focusing on secure payment processing, reliable transaction management, and modern backend development practices.
 
-The project follows **Clean Architecture** principles and implements modern backend development practices, including **CQRS, MediatR, Redis-based idempotency, and resilient HTTP communication with Polly**.
+The project follows **Clean Architecture** principles and implements **CQRS, MediatR, Redis-based idempotency, and resilient communication with Polly**.
 
-It provides a simulated payment environment with transaction tracking, payment cancellation, validation, and a responsive payment interface.
+It provides a simulated payment environment with transaction tracking, payment cancellation, input validation, and a responsive payment interface.
 
 ---
 
 ## ✨ Features
 
-- 💳 Payment Processing
-- ❌ Payment Cancellation
-- 🔁 Idempotent Payment Requests (Redis)
-- 📄 Transaction Management
-- 📊 Payment Status Tracking (Success / Failed)
-- 🛡️ Secure Logging (Card Number Masking)
-- 🔄 Retry & Circuit Breaker with Polly
-- ✅ Input Validation (Luhn Algorithm & FluentValidation)
-- 🌐 RESTful API
-- ⚡ CQRS + MediatR
-- 🏛️ Clean Architecture
-- 📦 Global Exception Middleware (RFC7807 Problem Details)
-- 💾 PostgreSQL Integration
-- 💳 Saved Cards (LocalStorage)
-- 📍 Saved Addresses (LocalStorage)
-- 🎟️ Coupon Support
-- 🚚 Shipping Options
-- 🎨 Angular Material Payment UI
+### Backend
+- Secure Payment Processing
+- Payment Cancellation and Transaction Management
+- Redis-Based Idempotency to Prevent Duplicate Requests
+- Payment Status Tracking (Success / Failed)
+- CQRS Pattern with MediatR
+- Clean Architecture
+- Input Validation with FluentValidation and Luhn Algorithm
+- Secure Logging with Card Number Masking
+- Retry and Circuit Breaker Policies with Polly
+- Global Exception Handling with RFC 7807 Problem Details
+- PostgreSQL Integration with Entity Framework Core
+- RESTful API Design
+
+### Frontend
+- Angular-Based Payment Interface
+- Angular Material UI Components
+- Saved Cards and Addresses (LocalStorage)
+- Coupon Support
+- Shipping Options
+- Payment Status Display
 
 ---
 
 ## 🛠 Tech Stack
 
 ### Backend
-
-- .NET 8 Web API
-- ASP.NET Core
+- C#
+- .NET 8
+- ASP.NET Core Web API
 - Entity Framework Core
 - PostgreSQL
 - Npgsql
+- Redis
 - MediatR
 - CQRS
-- Redis
 - Polly
 - Serilog
 - FluentValidation
 
 ### Frontend
-
 - Angular
 - TypeScript
 - Angular Material
+- HTML5
+- CSS3
 
-### Database
-
-- PostgreSQL
+### Architecture & Practices
+- Clean Architecture
+- RESTful API
+- Dependency Injection
+- Middleware
+- Idempotency
+- Input Validation
+- Exception Handling
 
 ### Tools
-
-- Docker (OrbStack)
-- DBeaver
+- Docker
+- Docker Compose
 - Git
+- GitHub
+- DBeaver
 
 ---
 
 ## 🧱 Architecture
 
-The project is designed using **Clean Architecture**.
+The application is structured using **Clean Architecture** to separate business logic from infrastructure concerns.
 
-```
-API
- │
- ▼
-Application
- │
- ▼
-Domain
- ▲
- │
-Infrastructure
+```text
+                CorePay.API
+                     |
+                     v
+             CorePay.Application
+                     |
+                     v
+               CorePay.Domain
+                     ^
+                     |
+           CorePay.Infrastructure
 ```
 
-- **API** → Receives HTTP requests and routes them.
-- **Application** → Contains business logic and use cases.
-- **Domain** → Core business rules and entities.
-- **Infrastructure** → Database, Redis, logging and external integrations.
+### Project Structure
+
+| Layer | Responsibility |
+|---|---|
+| CorePay.API | HTTP endpoints, middleware, and application configuration |
+| CorePay.Application | Business use cases, CQRS commands, queries, and handlers |
+| CorePay.Domain | Core business entities and rules |
+| CorePay.Infrastructure | Database access, Redis, and external integrations |
+| DummyBank.API | Simulated bank integration |
 
 ---
 
 ## 🔄 Payment Flow
 
-1. User submits payment information from Angular.
-2. Card information is validated (Luhn Algorithm).
-3. MediatR dispatches the request to the appropriate Command Handler.
-4. Payment is processed.
-5. Transaction is stored in PostgreSQL.
-6. Payment status is recorded.
-7. Sensitive data is masked before logging.
-8. Redis prevents duplicate payment requests.
-9. The payment result is returned to the client.
+1. The user submits payment information through the Angular interface.
+2. The card information is validated using the Luhn Algorithm.
+3. The request is dispatched through MediatR to the appropriate Command Handler.
+4. Redis-based idempotency prevents duplicate payment processing.
+5. The payment is processed in the simulated payment environment.
+6. Transaction information is stored in PostgreSQL.
+7. The payment status is returned to the client.
+8. Sensitive card information is masked in application logs.
 
 ---
 
-## ⚙️ Run Project
+## ⚙️ Getting Started
 
-### Backend
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Node.js and npm](https://nodejs.org/)
+- [Angular CLI](https://angular.dev/tools/cli)
+- [Docker](https://www.docker.com/)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/heyhilal/virtual-pos-terminal.git
+cd virtual-pos-terminal
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env` file in the project root directory:
+
+```env
+POSTGRES_PASSWORD=your_local_database_password
+```
+
+This file is used by Docker Compose and should never be committed to Git.
+
+### 3. Start PostgreSQL and Redis
+
+Start the required infrastructure services:
+
+```bash
+docker compose up -d
+```
+
+### 4. Configure Backend Secrets
+
+The backend uses ASP.NET Core User Secrets to store sensitive configuration locally.
+
+Set the database connection string:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=corepaydb;Username=hilal_sanal_pos;Password=YOUR_PASSWORD;Include Error Detail=true" --project CorePay.API
+```
+
+Replace `YOUR_PASSWORD` with the password configured in your local environment.
+
+### 5. Run the Backend
 
 ```bash
 cd CorePay.API
+dotnet restore
 dotnet run
 ```
 
-### Frontend
+### 6. Run the Frontend
+
+Open a separate terminal:
 
 ```bash
 cd frontend
@@ -120,14 +183,34 @@ npm install
 ng serve
 ```
 
+Open the local URL displayed by Angular CLI in your browser.
+
+---
+
+## 🔐 Security Practices
+
+- Sensitive configuration is stored outside source control.
+- Database credentials are managed through environment variables and User Secrets.
+- `.env` files are excluded using `.gitignore`.
+- Card numbers are masked in application logs.
+- Input validation is performed before payment processing.
+- Idempotency helps prevent duplicate payment requests.
+
+**Note:** This project simulates payment processing and is intended for educational and development purposes. It is not connected to a real payment network.
+
 ---
 
 ## 👩‍💻 Developer
 
 **Hilal Aslan**
 
+- GitHub: [@heyhilal](https://github.com/heyhilal)
+- LinkedIn: [Hilal Aslan](https://www.linkedin.com/in/hilal-aslan-26289729a/)
+
 ---
 
-## 📄 Note
+## 📄 About the Project
 
-This project was developed during my internship to gain hands-on experience with **Clean Architecture, CQRS, MediatR, Redis, Polly, Serilog, PostgreSQL, and Angular** while building a modern payment processing system.
+This project was developed during my internship to gain practical experience in backend and full-stack development.
+
+It provided hands-on experience with **.NET Web API, Clean Architecture, CQRS, MediatR, Redis, Polly, Serilog, PostgreSQL, Docker, and Angular**, with a particular focus on secure and reliable payment processing.
